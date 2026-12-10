@@ -140,6 +140,39 @@ os.makedirs(R2)
 c, out = run([SC, ".", "Test_App"], cwd=R2)
 check("임시 이름이면 바꾸라고 알림", c == 0 and "[알림]" in out, out)
 
+# ── 스킬 new: 지은 프로젝트가 외부 스킬 없이 굴러감 — 색인·가이드 짝·고친 범위 시험
+E = os.path.join(R, "_Test_App_edit")
+for f in ("_공통가이드.md", "tools/index.py", "tools/go.py", "tests/check.py"):
+    check(f"scaffold 가 {f} 지음", os.path.isfile(os.path.join(E, f)))
+for sect in ("## 일은 색인부터", "## 시험은 고친 범위만", "## 설계 뼈대", "## 넘지 않는 선",
+             "## 전에 겪은 문제", "### 가이드 — 작업 파트마다 한 파일"):
+    check(f"템플릿 CLAUDE.md 에 「{sect[3:].strip()}」", sect in claude)
+with open(os.path.join(R, "Test_App", "shrink.py"), "w", encoding="utf-8") as fh:
+    fh.write('"""사진을 줄인다."""\n\n\ndef shrink(p):\n    return p\n\n\nclass Box:\n    def fit(self):\n        pass\n')
+with open(os.path.join(E, "_줄이기.md"), "w", encoding="utf-8") as fh:
+    fh.write("# 줄이기\n\n## 크기\n\n`shrink` 가 줄이고 `Box.fit` 이 맞춘다.\n")
+tests_py = os.path.join(E, "tests", "check.py")
+body = open(tests_py, encoding="utf-8").read()
+mark = "# ---------------------------------------------------------------- 여기 아래에 시험을 더할 것\n"
+body = body.replace(mark, mark + '\n\ndef t_shrink():\n    """줄이기"""\n    from Test_App.shrink import shrink\n'
+                    "    assert shrink(1) == 1\n")
+with open(tests_py, "w", encoding="utf-8", newline="") as fh:
+    fh.write(body)
+GO = os.path.join(E, "tools", "go.py")
+c, out = run([GO, "--for", "Test_App/shrink.py"], cwd=R)
+check("go.py --for 가 그 파일 시험만 돌림", c == 0 and "통과  줄이기" in out and "돈 시험 2개" in out, out)
+idx = open(os.path.join(E, "_INDEX.md"), encoding="utf-8").read()
+check("색인에 이름:줄 · 가이드 짝 · 시험 짝",
+      "shrink:4" in idx and "| `shrink.py` | **_줄이기.md**(2) |" in idx and "| `shrink.py` (1) | 줄이기 |" in idx, idx)
+c, out = run([GO, "없는조각"], cwd=R)
+check("go.py 고른 것이 없으면 늘 끼우는 시험만", c == 0 and "돈 시험 1개" in out, out)
+with open(os.path.join(R, "Test_App", "shrink.py"), "a", encoding="utf-8") as fh:
+    fh.write("\n\ndef grow(p):\n    return p\n")
+c, out = run([tests_py, "색인"], cwd=R)
+check("색인이 낡으면 시험이 잡음", c == 1 and "낡았습니다" in out, out)
+check("공통 규칙에 프로젝트 규칙을 다시 적지 않음",
+      "「내용 정리」 — " not in rules and "## 손질하는 방식" not in rules and "## 일은 색인부터" not in rules)
+
 # ── 스킬 new: 바로가기
 bat = os.path.join(R, "Test_App", "Start Test.bat")
 open(bat, "w").write("@echo off\n")
@@ -169,7 +202,16 @@ check("kay 에 훅·규칙 없음", not os.path.exists(os.path.join(K, "hooks"))
 PW = os.path.join(EDIT, "private_words.txt")
 if os.path.isfile(PW):
     words = [w.strip() for w in open(PW, encoding="utf-8") if w.strip() and not w.startswith("#")]
-    hits = scan(REPO, words, skip=(PW,))
+    # 올라갈 파일만 — git 에서 빠지는 로컬 설정(.claude/settings.local.json 등)은 개인 경로가 있어도 됨
+    listed = subprocess.run(["git", "-C", REPO, "ls-files", "--cached", "--others", "--exclude-standard"],
+                            capture_output=True, text=True, encoding="utf-8").stdout.split("\n")
+    hits = []
+    for rel in filter(None, listed):
+        p = os.path.join(REPO, rel)
+        if os.path.normcase(p) == os.path.normcase(PW) or not os.path.isfile(p):
+            continue
+        body = open(p, encoding="utf-8", errors="replace").read()
+        hits += [f"{rel}: {w}" for w in words if w in body]
     check(f"저장소에 개인 이름·경로 없음 (낱말 {len(words)}개)", not hits, str(hits))
 else:
     print("건너뜀 저장소 개인 이름 검사 — private_words.txt 없음")

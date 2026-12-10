@@ -29,6 +29,7 @@ _claude_code_kay_skills/      ← 루트 = 마켓. 세션·셸은 여기
 
 - **`kay` 는 남이 받는 것 — 혼자 서게.** `rules.md`·`kay-rules` 에 기대지 말 것 · 개인 프로젝트 이름을 예시로 쓰지 말 것 (`Photo_Renamer` 같은 일반 이름) — 시험이 잼
 - **공통 규칙은 `rules.md` 에만.** 사용자 `CLAUDE.md`(C)·이 파일에 적지 말 것
+- **프로젝트마다 지킬 작업 규칙은 `plugins/kay/skills/new/templates/CLAUDE.md` 에** (근거는 같은 곳 `_공통가이드.md`) — `rules.md` 에는 여러 프로젝트에 걸리는 것만. 두 곳에 같은 것을 적지 말 것
 - `rules.md` 는 1만 자 아래 — 넘으면 앞 2천 자 미리보기만 들어감 (시험이 잼)
 - 스킬 하나 = `plugins/kay/skills/<이름>/` 한 폴더. 스크립트·템플릿은 그 안에 — 본문에서는 `${CLAUDE_PLUGIN_ROOT}/skills/<이름>/…` 로 부름
 - 스킬 이름은 짧게 — 부르는 이름이 `/kay:<이름>`. Claude Code 기본 명령(`/init` 등)과 헷갈리지 않게

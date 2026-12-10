@@ -9,11 +9,26 @@ description: 새 프로젝트를 시작할 때 — 만들 것을 이야기해 �
 
 ```
 <번호>_<이름>_work/      ← 프로젝트 루트 = 지금 연 폴더. 세션·셸은 여기 · CLAUDE.md · .claude/
-├ _<이름>_edit/          ← 작업 폴더. 기록 문서 · _tmp/(임시, git 제외) · memory/(기억 사본)
+├ _<이름>_edit/          ← 작업 폴더. 가이드·기록 · _INDEX.md · tools/ · tests/ · _tmp/(git 제외) · memory/
 └ <이름>/                ← 결과물. 이 폴더만 남에게 건네도 동작하게
 ```
 
 - 셸은 루트에 둔다. 하위 폴더로 내리면 `.claude/settings.json` 이 안 읽힌다
+
+## 외부 스킬 없이 굴러가는 원리
+
+일하는 법을 프로젝트 안에 넣어 둔다 — 지은 뒤에는 이 스킬도, 다른 스킬도 없이 그 프로젝트만으로 같은 방식으로 일한다.
+
+| 장치 | 하는 일 |
+|---|---|
+| `CLAUDE.md` | 판마다 통째로 읽힘 — 「무엇을 한다」 만. 일하는 순서·시험 범위·문서 규칙·겪은 문제의 일반 원칙 |
+| 가이드 `_<파트>.md` · `_공통가이드.md` | 왜 그렇게 했나 — **작업 파트마다 한 파일**, 그 파트를 손볼 때만 엶 |
+| `_INDEX.md` | `tools/index.py` 가 코드·가이드·시험에서 뽑는 색인 — 이름의 `파일:줄` · **고친 파일 ↔ 읽을 가이드** · **고친 파일 ↔ 돌릴 시험** · 가이드 차례. 손으로 안 씀 |
+| `tools/go.py` | 색인을 다시 뽑고 고친 범위의 시험만 돌림 (`tests/check.py`) |
+| `_결정기록.md` · `_이어하기.md` | 컴팩트·새 방에서도 맥락이 이어지게 |
+
+- 색인의 `파일:줄`·시험 짝은 파이썬 결과물에서 뽑는다. 다른 언어면 가이드 차례만 뽑히므로, 필요하면 `index.py` 에 그 언어의 절을 더하자고 제안할 것
+- `_겪은문제.md` 는 미리 짓지 않는다 — 첫 항목이 생길 때
 
 ## 1. 만들 것을 이야기한다
 
@@ -39,7 +54,7 @@ python "${CLAUDE_PLUGIN_ROOT}/skills/new/scripts/scaffold.py" . <이름> --why "
 ```
 
 - 먼저 `--dry` 로 목록을 보여 주고, 그대로 `--dry` 를 빼고 돌린다
-- 지어지는 것: `CLAUDE.md` · `.gitignore` · `.gitattributes` · `.claude/settings.json` · `_<이름>_edit/` (`_이어하기.md` · `_결정기록.md` · `memory/읽어주세요.md` · `_tmp/`) · `<이름>/`
+- 지어지는 것: `CLAUDE.md` · `.gitignore` · `.gitattributes` · `.claude/settings.json` · `_<이름>_edit/` (`_이어하기.md` · `_결정기록.md` · `_공통가이드.md` · `tools/index.py`·`go.py` · `tests/check.py` · `memory/읽어주세요.md` · `_tmp/`) · `<이름>/`
 - `.claude/settings.json` 은 `Edit`·`Write`·`python *` 를 묻지 않고 허용한다 — 사람에게 알리고, 원하지 않으면 뺄 것
 - 지을 파일이 이미 있으면 스크립트가 멈춘다 — 덮지 않는다
 - 지은 뒤 프로젝트 안 파일은 **루트 기준 상대 경로**로 부른다 (`python <이름>/app.py`). 셸은 `cd` 로 옮기지 않는다 — 옮기면 상대 경로도 권한 범위도 어긋난다
@@ -47,6 +62,7 @@ python "${CLAUDE_PLUGIN_ROOT}/skills/new/scripts/scaffold.py" . <이름> --why "
 ## 4. 마무리
 
 - 지은 `CLAUDE.md` 의 대상 줄(무엇을 하나)을 1단계 이야기로 채운다
+- `python _<이름>_edit/tools/go.py --all` 로 색인을 처음 뽑고 시험 틀이 도는지 본다
 - `git init` 할지 **묻는다.** 커밋은 사람이 한다
 - **루트 이름이 정한 이름과 다르면**(스크립트가 `[알림]` 으로 알려 줌): 일을 시작하기 전에 Claude Code 를 닫고 → 폴더 이름을 바꾸고 → 다시 열라고 알린다. 열려 있는 동안은 윈도가 이름 바꾸기를 막고, 일을 시작한 뒤 바꾸면 경로로 묶인 기억이 끊김
 
@@ -62,4 +78,4 @@ python "${CLAUDE_PLUGIN_ROOT}/skills/new/scripts/make_shortcut.py" <실행 파�
 
 ## 이미 있는 프로젝트를 맞출 때
 
-`scaffold.py` 를 돌리지 않는다. 위 구조와 견줘 **빠진 것만** 목록으로 보여 주고 허락받아 하나씩.
+`scaffold.py` 를 돌리지 않는다. 위 구조와 「외부 스킬 없이 굴러가는 원리」 의 장치들, `templates/CLAUDE.md` 의 절들과 견줘 **빠진 것만** 목록으로 보여 주고 허락받아 하나씩. 있는 `CLAUDE.md` 는 덮지 말고 빠진 절만 더할 것 — 그 프로젝트에서 정한 것이 먼저.
