@@ -1,0 +1,17 @@
+{
+  "name": "kay-skills",
+  "owner": { "name": "kay" },
+  "description": "새 프로젝트 짓기 스킬과, 그것을 만든 사람의 작업 규칙·훅",
+  "plugins": [
+    {
+      "name": "kay",
+      "source": "./plugins/kay",
+      "description": "새 프로젝트 짓기 스킬 (/kay:new) — 폴더 이름 추천 · 폴더 뼈대 · 바로가기. 스킬만 들어 있음"
+    },
+    {
+      "name": "kay-rules",
+      "source": "./plugins/kay-rules",
+      "description": "모든 세션에 거는 작업 규칙(한글 답 · 폴더 구조 · 기록 방식)과 훅 — 만든 사람의 방식이라 고쳐 쓸 것"
+    }
+  ]
+}

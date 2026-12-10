@@ -1,0 +1,13 @@
+{
+  "env": {
+    "PYTHONIOENCODING": "utf-8"
+  },
+  "permissions": {
+    "allow": [
+      "Edit",
+      "Write",
+      "Bash(python *)",
+      "PowerShell(python *)"
+    ]
+  }
+}

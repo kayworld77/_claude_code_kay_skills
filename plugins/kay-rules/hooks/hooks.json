@@ -1,0 +1,41 @@
+{
+  "description": "공통 규칙 넣기 · 질문마다 한글 규칙 · 한국어 답 검사 · 승인 창 뜨는 명령 꼴 막기 · 프로젝트 밖이면 묻기",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          { "type": "command", "command": "python", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/rules.py"], "timeout": 10 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "PowerShell|Bash",
+        "hooks": [
+          { "type": "command", "command": "python", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/plain_cmd.py"], "timeout": 10 }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell|Read|Write|Edit|Glob|Grep|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "python", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/outside_project.py"], "timeout": 10, "statusMessage": "프로젝트 밖인지 보는 중" }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/korean_prompt.py"], "timeout": 10 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/korean_reply.py"], "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
